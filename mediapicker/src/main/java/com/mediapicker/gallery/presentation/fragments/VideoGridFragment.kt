@@ -72,12 +72,14 @@ class VideoGridFragment : BaseViewPagerItemFragment(), OnItemClickListener {
 
     override fun onVideoItemClick(videoItem: VideoItem) {
         if (videoItem is VideoFile) {
+            val skipConfirmation = Gallery.galleryConfig?.shouldSkipVideoConfirmation() == true
             videoItem.isSelected = (!videoItem.isSelected)
             when {
                 listOfSelectedVideos.contains(videoItem) -> listOfSelectedVideos.remove(videoItem)
-                listOfSelectedVideos.size < bridgeViewModel.getMaxVideoSelectionLimit() -> listOfSelectedVideos.add(
-                    videoItem
-                )
+                skipConfirmation || listOfSelectedVideos.size < bridgeViewModel.getMaxVideoSelectionLimit() -> {
+                    if (skipConfirmation) listOfSelectedVideos.clear()
+                    listOfSelectedVideos.add(videoItem)
+                }
 
                 else -> {
                     showMsg(bridgeViewModel.getMaxVideoLimitErrorResponse())
@@ -85,6 +87,9 @@ class VideoGridFragment : BaseViewPagerItemFragment(), OnItemClickListener {
             }
             bridgeViewModel.setCurrentSelectedVideos(listOfSelectedVideos)
             adapter.notifyDataSetChanged()
+            if (skipConfirmation && listOfSelectedVideos.contains(videoItem)) {
+                bridgeViewModel.complyRules()
+            }
         }
     }
 
