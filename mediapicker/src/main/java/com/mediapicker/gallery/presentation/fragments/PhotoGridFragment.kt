@@ -177,6 +177,7 @@ open class PhotoGridFragment : BaseViewPagerItemFragment() {
 
 
     protected fun handleItemClick(photo: PhotoFile): Boolean {
+        val skipConfirmation = Gallery.galleryConfig?.shouldSkipConfirmation() == true
         if (isSingleSelectionMode) {
             onImageAdded(photo)
             galleryItemAdapter.notifyDataSetChanged()
@@ -186,10 +187,18 @@ open class PhotoGridFragment : BaseViewPagerItemFragment() {
             galleryItemAdapter.notifyDataSetChanged()
             onStepValidate()
             return true
-        } else if (currentSelectedPhotos.size < bridgeViewModel.getMaxSelectionLimit()) {
-            if (onImageValidate(photo) && onImageAdded(photo)) {
+        } else if (skipConfirmation || currentSelectedPhotos.size < bridgeViewModel.getMaxSelectionLimit()) {
+            if (onImageValidate(photo)) {
+                if (skipConfirmation) {
+                    currentSelectedPhotos.toList()
+                        .forEach { removePhotoFromCurrentSelection(it, getPosition(it)) }
+                }
+                onImageAdded(photo)
                 addNewPhotoToCurrentSelection(photo, getPosition(photo))
                 onStepValidate()
+                if (skipConfirmation) {
+                    bridgeViewModel.complyRules()
+                }
                 return true
             }
         } else {
@@ -352,6 +361,10 @@ open class PhotoGridFragment : BaseViewPagerItemFragment() {
 
         galleryItemAdapter.notifyDataSetChanged()
         Gallery.pagerCommunicator?.onPreviewItemsUpdated(listCurrentPhotos)
+        onStepValidate()
+        if (photoSet.isNotEmpty() && Gallery.galleryConfig?.shouldSkipConfirmation() == true) {
+            bridgeViewModel.complyRules()
+        }
     }
 
 }
