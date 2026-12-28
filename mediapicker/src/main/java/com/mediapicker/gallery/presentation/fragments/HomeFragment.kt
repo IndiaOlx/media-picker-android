@@ -8,6 +8,7 @@ import android.view.View
 import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.core.content.ContextCompat
 import androidx.core.os.BundleCompat
+import androidx.core.view.isVisible
 import com.google.android.material.snackbar.Snackbar
 import com.mediapicker.gallery.Gallery
 import com.mediapicker.gallery.GalleryConfig
@@ -61,6 +62,9 @@ open class HomeFragment : BaseFragment() {
                 Gallery.galleryConfig?.galleryLabels?.homeAction?.ifBlank { getString(R.string.oss_posting_next) }
                     ?: getString(R.string.oss_posting_next)
             isSelected = false
+            val config = Gallery.galleryConfig
+            isVisible = !(config?.shouldSkipConfirmation() == true &&
+                    (config.shouldOnlyValidatePhoto() || config.shouldSkipVideoConfirmation()))
         }
         requestPermissions()
 //        ossFragmentMainBinding?.fullAccessButton?.setOnClickListener {
