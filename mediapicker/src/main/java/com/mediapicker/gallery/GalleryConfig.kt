@@ -38,6 +38,9 @@ class GalleryConfig(
     fun shouldSkipVideoConfirmation() =
         skipSelectionConfirmation && validation.getMaxVideoSelectionRule().maxSelectionLimit == 1
 
+    // Private photos never appear in the grid, so this only applies when the photo is returned immediately
+    fun shouldSkipSavingToGallery() = !shouldSaveToGallery && shouldSkipConfirmation()
+
 //    fun isGalleryInitialize() = applicationContext != null && clientAuthority != null
 
 

@@ -23,8 +23,10 @@ import com.mediapicker.gallery.presentation.utils.FileUtils
 import com.mediapicker.gallery.presentation.utils.ValidatePhotos
 import com.mediapicker.gallery.presentation.viewmodels.LoadPhotoViewModel
 import androidx.core.content.IntentCompat
+import java.io.File
 
 private const val TAKING_PHOTO = 9999
+private const val KEY_CAPTURE_PATH = "capture_path"
 
 open class PhotoGridFragment : BaseViewPagerItemFragment() {
 
@@ -93,6 +95,10 @@ open class PhotoGridFragment : BaseViewPagerItemFragment() {
     private var takePhotoLauncher =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
             if (result.resultCode == Activity.RESULT_OK) {
+                if (Gallery.galleryConfig?.shouldSkipSavingToGallery() == true) {
+                    returnCapturedPhoto()
+                    return@registerForActivityResult
+                }
                 if (lastRequestFileToSavePath.isNotEmpty()) {
                     insertIntoGallery()
                 }
@@ -145,13 +151,39 @@ open class PhotoGridFragment : BaseViewPagerItemFragment() {
         }
     }
 
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        lastRequestFileToSavePath = savedInstanceState?.getString(KEY_CAPTURE_PATH).orEmpty()
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putString(KEY_CAPTURE_PATH, lastRequestFileToSavePath)
+    }
+
+    private fun returnCapturedPhoto() {
+        if (lastRequestFileToSavePath.isEmpty()) return
+        if (!handleItemClick(getPhoto(lastRequestFileToSavePath))) {
+            // Failed validation, nothing else uses the file
+            File(lastRequestFileToSavePath).delete()
+        }
+    }
+
     private fun startTakingPicture() {
         /*trackingContextRepository.setPictureOrigin(NinjaParamValues.TAKE_PICTURE)
         trackingService.postingPictureSelect()*/
         Gallery.galleryConfig?.galleryCommunicator?.pictureSelect()
 
         isExpectingNewPhoto = true
-        val lastRequestFileToSave = FileUtils.getNewPhotoFileOnPicturesDirectory()
+        val lastRequestFileToSave =
+            if (Gallery.galleryConfig?.shouldSkipSavingToGallery() == true) {
+                File(
+                    requireContext().externalCacheDir,
+                    "image_${System.currentTimeMillis()}.jpg"
+                )
+            } else {
+                FileUtils.getNewPhotoFileOnPicturesDirectory()
+            }
         val clientAuthority = Gallery.getClientAuthority()
         val fileUri = if (!clientAuthority.isNullOrEmpty()) {
             FileProvider.getUriForFile(
@@ -317,7 +349,6 @@ open class PhotoGridFragment : BaseViewPagerItemFragment() {
             .path(path)
             .smallPhotoUrl("")
             .fullPhotoUrl("")
-            .photoBackendId(0L)
             .build()
     }
 

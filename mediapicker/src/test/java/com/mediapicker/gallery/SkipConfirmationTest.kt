@@ -29,4 +29,11 @@ class SkipConfirmationTest {
         assertFalse(builder(1, 2).skipConfirmationSelection(true).build().shouldSkipVideoConfirmation())
         assertFalse(builder(1, 1).build().shouldSkipVideoConfirmation())
     }
+
+    @Test
+    fun `gallery save is skipped only when disabled and confirmation is skipped`() {
+        assertTrue(builder(1).skipConfirmationSelection(true).saveToGallery(false).build().shouldSkipSavingToGallery())
+        assertFalse(builder(1).skipConfirmationSelection(true).build().shouldSkipSavingToGallery())
+        assertFalse(builder(1).saveToGallery(false).build().shouldSkipSavingToGallery())
+    }
 }
