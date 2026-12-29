@@ -24,7 +24,8 @@ class GalleryConfig(
     val mediaScanningCriteria: MediaScanningCriteria,
     val textAllCaps: Boolean,
     val galleryLabels: GalleryLabels,
-    val galleryUiConfig: GalleryUIConfig
+    val galleryUiConfig: GalleryUIConfig,
+    val shouldSaveToGallery: Boolean = true
 ) {
 
 
@@ -63,6 +64,7 @@ class GalleryConfig(
         private var mediaScanningCriteria = MediaScanningCriteria()
         private var galleryLabels = GalleryLabels()
         private var galleryUiConfig = GalleryUIConfig()
+        private var shouldSaveToGallery: Boolean = true
 
         fun textAllCaps(textAllCaps: Boolean) = apply { this.textAllCaps = textAllCaps }
         fun useMyPhotoCamera(shouldUseMyCamera: Boolean) =
@@ -86,6 +88,9 @@ class GalleryConfig(
 
         fun skipConfirmationSelection(skipConfirmation: Boolean) =
             apply { this.skipSelectionConfirmation = skipConfirmation }
+
+        fun saveToGallery(shouldSaveToGallery: Boolean) =
+            apply { this.shouldSaveToGallery = shouldSaveToGallery }
 
         fun validation(validation: Validation): GalleryConfigBuilder {
             this.validation = validation
@@ -120,7 +125,8 @@ class GalleryConfig(
             mediaScanningCriteria,
             textAllCaps,
             galleryLabels,
-            galleryUiConfig
+            galleryUiConfig,
+            shouldSaveToGallery
         )
 
     }
