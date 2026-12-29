@@ -83,8 +83,9 @@ class MainActivity : AppCompatActivity() {
 
     private fun getValidation(): Validation {
         return Validation.ValidationBuilder()
-            .setMinPhotoSelection(Rule.MinPhotoSelection(1, "Minimum 1 photos can be selected "))
-            .setMaxPhotoSelection(Rule.MaxPhotoSelection(5, "Maximum 5 photos can be selected "))
+            .setMinPhotoSelection(Rule.MinPhotoSelection(0, ""))
+            .setMaxPhotoSelection(Rule.MaxPhotoSelection(1, "Maximum 1 photo can be selected "))
+            .setMaxVideoSelection(Rule.MaxVideoSelection(1, "Maximum 1 video can be selected "))
             .build()
     }
 
@@ -95,6 +96,8 @@ class MainActivity : AppCompatActivity() {
         )
             .useMyPhotoCamera(true)
             .useMyVideoCamera(false)
+            .skipConfirmationSelection(true)
+            .saveToGallery(false)
             .needToShowPreviewCarousal(CarousalConfig(true, 0, true, 0))
             .mediaScanningCriteria(GalleryConfig.MediaScanningCriteria("", ""))
             .typeOfMediaSupported(GalleryConfig.MediaType.PhotoWithFolderAndVideo)
