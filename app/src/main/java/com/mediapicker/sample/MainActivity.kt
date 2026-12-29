@@ -97,6 +97,7 @@ class MainActivity : AppCompatActivity() {
             .useMyPhotoCamera(true)
             .useMyVideoCamera(false)
             .skipConfirmationSelection(true)
+            .saveToGallery(false)
             .needToShowPreviewCarousal(CarousalConfig(true, 0, true, 0))
             .mediaScanningCriteria(GalleryConfig.MediaScanningCriteria("", ""))
             .typeOfMediaSupported(GalleryConfig.MediaType.PhotoWithFolderAndVideo)
