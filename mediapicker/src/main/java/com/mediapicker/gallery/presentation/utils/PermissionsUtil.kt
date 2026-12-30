@@ -74,7 +74,7 @@ object PermissionsUtil {
 
     /**
      * Any access that can load media (full or Android 14+ partial selection).
-     * Partial access still shows the upgrade banner via fragment [checkPermission].
+     * Partial access still shows the upgrade banner via fragment [updatePermissionBanner].
      */
     fun hasMediaAccess(context: Context): Boolean {
         if (hasFullMediaAccess(context)) return true

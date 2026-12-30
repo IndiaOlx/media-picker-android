@@ -69,10 +69,27 @@ open class HomeFragment : BaseFragment() {
         ossFragmentMainBinding?.button?.setOnClickListener {
             requestPermissions()
         }
-        checkPermission()
+        updatePermissionBanner()
     }
 
-    fun checkPermissions() {
+    override fun onResume() {
+        super.onResume()
+        // Posted: swapping the pager adapter during resume can crash FragmentManager.
+        view?.post {
+            if (!isAdded || !PermissionsUtil.hasMediaAccess(requireContext())) return@post
+            val binding = ossFragmentMainBinding ?: return@post
+            if (binding.viewPager.adapter == null) {
+                setUpGallery()
+            } else if (binding.permissionAccessManagement.visibility == View.VISIBLE &&
+                PermissionsUtil.hasFullMediaAccess(requireContext())
+            ) {
+                updatePermissionBanner()
+                reloadMedia()
+            }
+        }
+    }
+
+    fun setUpGallery() {
         when (homeViewModel.getMediaType()) {
             GalleryConfig.MediaType.PhotoOnly -> {
                 setUpWithOutTabLayout()
@@ -99,11 +116,11 @@ open class HomeFragment : BaseFragment() {
         openPage()
         ossFragmentMainBinding?.actionButton?.isSelected = false
         ossFragmentMainBinding?.actionButton?.setOnClickListener { onActionButtonClicked() }
-        checkPermission()
+        updatePermissionBanner()
     }
 
     fun onPermissionDenied() {
-        checkPermission()
+        updatePermissionBanner()
 
         // activity?.supportFragmentManager?.popBackStack()
         Gallery.galleryConfig?.galleryCommunicator?.onPermissionDenied()
@@ -203,12 +220,12 @@ open class HomeFragment : BaseFragment() {
     private fun requestPermissions() {
         PermissionsUtil.requestPermissions(
             fragment = this,
-            onAllPermissionsGranted = { checkPermissions() },
+            onAllPermissionsGranted = { setUpGallery() },
             onPermissionDenied = { onPermissionDenied() }
         )
     }
 
-    private fun checkPermission() {
+    private fun updatePermissionBanner() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
             && (ContextCompat.checkSelfPermission(
                 requireContext(),

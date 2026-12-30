@@ -136,9 +136,25 @@ open class PhotoCarousalFragment : BaseFragment(), GalleryPagerCommunicator,
         requestPermissions()
     }
 
+    override fun onResume() {
+        super.onResume()
+        // Posted: swapping the pager adapter during resume can crash FragmentManager.
+        view?.post {
+            if (!isAdded || !PermissionsUtil.hasMediaAccess(requireContext())) return@post
+            val binding = ossFragmentCarousalBinding ?: return@post
+            if (binding.viewPager.adapter == null) {
+                setUpGallery()
+            } else if (binding.permissionAccessManagement.visibility == View.VISIBLE &&
+                PermissionsUtil.hasFullMediaAccess(requireContext())
+            ) {
+                updatePermissionBanner()
+                reloadMedia()
+            }
+        }
+    }
 
-    private fun checkPermissions() {
-        Log.d(TAG, "checkPermissions is called")
+    private fun setUpGallery() {
+        Log.d(TAG, "setUpGallery is called")
         if (!isRemoving && isAdded) {
             when (homeViewModel.getMediaType()) {
                 GalleryConfig.MediaType.PhotoOnly -> {
@@ -162,13 +178,13 @@ open class PhotoCarousalFragment : BaseFragment(), GalleryPagerCommunicator,
                 isSelected = false
                 setOnClickListener { onActionButtonClicked() }
             }
-            checkPermission()
+            updatePermissionBanner()
         }
     }
 
     private fun onPermissionDenied() {
         Log.d(TAG, "onPermissionDenied is called")
-        checkPermission()
+        updatePermissionBanner()
         Gallery.galleryConfig?.galleryCommunicator?.onPermissionDenied()
     }
 
@@ -390,13 +406,13 @@ open class PhotoCarousalFragment : BaseFragment(), GalleryPagerCommunicator,
         Log.d(TAG, "requestPermissions is called")
         PermissionsUtil.requestPermissions(
             fragment = this,
-            onAllPermissionsGranted = { checkPermissions() },
+            onAllPermissionsGranted = { setUpGallery() },
             onPermissionDenied = { onPermissionDenied() }
         )
     }
 
-    private fun checkPermission() {
-        Log.d(TAG, "checkPermission is called")
+    private fun updatePermissionBanner() {
+        Log.d(TAG, "updatePermissionBanner is called")
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
             && (ContextCompat.checkSelfPermission(
                 requireContext(),
