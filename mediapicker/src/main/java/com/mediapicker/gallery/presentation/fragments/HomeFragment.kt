@@ -72,6 +72,23 @@ open class HomeFragment : BaseFragment() {
         updatePermissionBanner()
     }
 
+    override fun onResume() {
+        super.onResume()
+        // Posted: swapping the pager adapter during resume can crash FragmentManager.
+        view?.post {
+            if (!isAdded || !PermissionsUtil.hasMediaAccess(requireContext())) return@post
+            val binding = ossFragmentMainBinding ?: return@post
+            if (binding.viewPager.adapter == null) {
+                setUpGallery()
+            } else if (binding.permissionAccessManagement.visibility == View.VISIBLE &&
+                PermissionsUtil.hasFullMediaAccess(requireContext())
+            ) {
+                updatePermissionBanner()
+                reloadMedia()
+            }
+        }
+    }
+
     fun setUpGallery() {
         when (homeViewModel.getMediaType()) {
             GalleryConfig.MediaType.PhotoOnly -> {

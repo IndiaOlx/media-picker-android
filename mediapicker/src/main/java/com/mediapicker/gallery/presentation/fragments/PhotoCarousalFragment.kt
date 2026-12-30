@@ -136,6 +136,22 @@ open class PhotoCarousalFragment : BaseFragment(), GalleryPagerCommunicator,
         requestPermissions()
     }
 
+    override fun onResume() {
+        super.onResume()
+        // Posted: swapping the pager adapter during resume can crash FragmentManager.
+        view?.post {
+            if (!isAdded || !PermissionsUtil.hasMediaAccess(requireContext())) return@post
+            val binding = ossFragmentCarousalBinding ?: return@post
+            if (binding.viewPager.adapter == null) {
+                setUpGallery()
+            } else if (binding.permissionAccessManagement.visibility == View.VISIBLE &&
+                PermissionsUtil.hasFullMediaAccess(requireContext())
+            ) {
+                updatePermissionBanner()
+                reloadMedia()
+            }
+        }
+    }
 
     private fun setUpGallery() {
         Log.d(TAG, "setUpGallery is called")
