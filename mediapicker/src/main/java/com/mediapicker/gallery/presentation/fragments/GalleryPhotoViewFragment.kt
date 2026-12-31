@@ -133,12 +133,20 @@ class GalleryPhotoViewFragment : BaseGalleryViewFragment() {
     }
 
     private fun validateNewPhoto(photo: PhotoFile) {
+        val skipConfirmation = Gallery.galleryConfig?.shouldSkipConfirmation() == true
+        val selectedCount = if (skipConfirmation) 0 else currentSelectedPhotos.size
         when (val validationResult =
-            photoValidationAction.canAddThisToList(currentSelectedPhotos.size, photo)) {
+            photoValidationAction.canAddThisToList(selectedCount, photo)) {
             is ValidationResult.Success -> {
+                if (skipConfirmation) {
+                    currentSelectedPhotos.toList().forEach { removePhotoFromSelection(it) }
+                }
                 galleryActionListener?.onPhotoSelected(photo)
                 Gallery.carousalActionListener?.onItemClicked(photo, true)
                 refreshSelection()
+                if (skipConfirmation) {
+                    galleryActionListener?.onActionClicked(true)
+                }
             }
 
             is ValidationResult.Failure -> {
